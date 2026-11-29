@@ -286,6 +286,7 @@ html.fkg-on,html.fkg-on body{overflow:hidden}
 #fkg .fkg-logo .logo{width:100%!important;height:100%!important}
 
 #fkg .fkg-by{direction:ltr}
+.bcrow{display:flex;justify-content:center;gap:18px;padding:2px 10px 6px}.bcrow .tbtn{padding:2px 4px}.bccode{text-align:center;margin:-4px 0 6px;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -357,7 +358,7 @@ ar:{dir:'rtl',tagline:'منتجات بيتك في مكان واحد',noticeT:'ت
  ok:'متوفر',out:'نفد',inCart:'بالسلة',search:'دوّر منتج',noRes:'ما في نتائج',manual:'إضافة يدوي',addCam:'صوّر منتج',
  addT:'إضافة منتج',editT:'تعديل منتج',snapProd:'صوّر المنتج',orPick:'أو ارفع صورة من الألبوم',reading:'جاري قراءة الصورة…',
  pName:'اسم المنتج',pNamePh:'كما هو مكتوب على العلبة',brand:'الشركة',category:'التصنيف',suggested:'مقترح',price:'السعر (د.ك)',expiry:'الصلاحية',qtyNow:'الكمية الموجودة',
- fromImg:'من الصورة — تأكد',pickWord:'كلمات من الصورة — اضغط على الاسم:',saveProd:'حفظ المنتج',saveEdit:'حفظ التعديل',added:'انضاف المنتج',addedToCart:'انضاف للسلة',
+ fromImg:'من الصورة — تأكد',pickWord:'كلمات من الصورة — اضغط على الاسم:',bcFound:'عرفنا المنتج من الباركود',bcKnown:'هذا المنتج سجلته قبل — عبّيناه لك',bcNew:'قرينا الباركود — اكتب الاسم مرة وحدة وبنتذكره المرة الجاية',bcShot:'صوّر الباركود',bcNone:'ما لقينا باركود واضح — قرّب الكاميرا على الباركود',saveProd:'حفظ المنتج',saveEdit:'حفظ التعديل',added:'انضاف المنتج',addedToCart:'انضاف للسلة',
  readOk:'قرينا الصورة — راجع الحقول',readBad:'الصورة مو واضحة — أعد التصوير أو اكتب يدويًا',ocrFail:'ما قدرنا نحمّل قارئ الصور — اكتب يدويًا',needF:f=>`${f} مطلوب`,
  addToCart:'أضفه للسلة',rmCart:'شيله من السلة',del:'حذف المنتج',sure:'متأكد؟ اضغط مرة ثانية',deleted:'انحذف',isOut:n=>`${n} خلص`,undo:'تراجع',
  total:'الإجمالي التقريبي',left:n=>`${n} باقي`,done:'خلصت التسوق — حدّث البيت',share:'مشاركة القائمة',shopHint:'علّم على اللي لقيته، واللي ما لقيته يبقى بالسلة.',missing:'ناقص في البيت',addAll:'أضف الكل للسلة',addedHome:n=>`انضاف ${n} للبيت`,
@@ -380,7 +381,7 @@ en:{dir:'ltr',tagline:'All your home products in one place',noticeT:'A friendly 
  ok:'In stock',out:'Out',inCart:'In cart',search:'Search products',noRes:'No results',manual:'Add manually',addCam:'Snap a product',
  addT:'Add product',editT:'Edit product',snapProd:'Snap the product',orPick:'or upload a photo',reading:'Reading the photo…',
  pName:'Product name',pNamePh:'As written on the package',brand:'Brand',category:'Category',suggested:'Suggested',price:'Price (KWD)',expiry:'Expiry',qtyNow:'Quantity you have',
- fromImg:'From photo — check',pickWord:'Words from the photo — tap the name:',saveProd:'Save product',saveEdit:'Save changes',added:'Product added',addedToCart:'Added to cart',
+ fromImg:'From photo — check',pickWord:'Words from the photo — tap the name:',bcFound:'Found the product from its barcode',bcKnown:'You saved this product before — filled in for you',bcNew:'Barcode read — type the name once and we’ll remember it next time',bcShot:'Scan barcode',bcNone:'No clear barcode — move closer to the barcode',saveProd:'Save product',saveEdit:'Save changes',added:'Product added',addedToCart:'Added to cart',
  readOk:'Photo read — check the fields',readBad:'Photo not clear — retake or type it',ocrFail:'Couldn\'t load the photo reader — type it',needF:f=>`${f} is required`,
  addToCart:'Add to cart',rmCart:'Remove from cart',del:'Delete product',sure:'Sure? Tap again',deleted:'Deleted',isOut:n=>`${n} is out`,undo:'Undo',
  total:'Approx. total',left:n=>`${n} left`,done:'Done shopping — update home',share:'Share list',shopHint:'Tick what you find; the rest stays in the cart.',missing:'Missing at home',addAll:'Add all to cart',addedHome:n=>`${n} added to home`,
@@ -411,7 +412,7 @@ const toast=(m,undo)=>{const t=$('#toast');toastUndo=undo||null;t.innerHTML=`<sp
 // ================= البيانات =================
 const KEY='raff_v4';
 const defCats=()=>[{id:'dairy',art:'dairy',color:'#2F6BFF'},{id:'food',art:'food',color:'#D9822B'},{id:'drinks',art:'drinks',color:'#E5484D'},{id:'clean',art:'clean',color:'#7C5CE0'},{id:'care',art:'care',color:'#13A1A1'},{id:'other',art:'other',color:'#5A6785'}];
-const fresh=()=>({lang:'ar',user:{name:'',family:3},products:[],cart:{},cats:defCats(),req:{brand:false,cat:false,price:false,expiry:false},set:{theme:'auto',expiryAlerts:true,alertDays:7,lowAt:1,smart:true},flags:{intro:false,notice:false,asked:false}});
+const fresh=()=>({lang:'ar',user:{name:'',family:3},products:[],cart:{},cats:defCats(),req:{brand:false,cat:false,price:false,expiry:false},set:{theme:'auto',expiryAlerts:true,alertDays:7,lowAt:1,smart:true},flags:{intro:false,notice:false,asked:false},codes:{}});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S){S=fresh();try{const o=JSON.parse(localStorage.getItem('raff_v3'));if(o){S.lang=o.lang||'ar';S.products=o.products||[];S.cart=o.cart||{};S.cats=(o.cats||defCats()).map(c=>({...c}));if(o.user){S.user={name:o.user.name||'',family:o.user.family||3};S.flags={intro:true,notice:true,asked:true}}if(o.settings){S.set.theme=o.settings.theme||'auto';S.set.alertDays=o.settings.alertDays||7;S.set.lowAt=o.settings.lowAt||1;S.set.expiryAlerts=o.settings.expiryAlerts!==false}}}catch(e){}}
 S.set=Object.assign(fresh().set,S.set||{});S.flags=Object.assign(fresh().flags,S.flags||{});S.req=Object.assign(fresh().req,S.req||{});S.cats=S.cats&&S.cats.length?S.cats:defCats();S.user=S.user||{name:'',family:3};
@@ -427,7 +428,7 @@ const stat=p=>p.qty<=0?'out':p.qty<=S.set.lowAt?'low':'ok';
 const SCOL={ok:'#17A673',low:'#E08A00',out:'#A3ACBF'};
 const expState=p=>{if(!p.expiry)return'none';const d=daysLeft(p.expiry);return d<0?'expired':d<=S.set.alertDays?'soon':'ok'};
 const expLabel=p=>{const d=daysLeft(p.expiry);return d<0?T('expAgo',-d):T('daysLeft',d)};
-const KW={dairy:'حليب لبن جبن جبنة زبادي روب قشطة لبنة زبدة milk laban cheese yogurt yoghurt cream butter labneh',food:'رز أرز معكرونة مكرونة زيت سكر طحين تونة عدس شعيرية بيض خبز تمر ملح بهار صلصة rice pasta oil sugar flour tuna lentil bread egg dates salt sauce noodles',drinks:'عصير ماء مياه شاي قهوة بيبسي كولا مشروب juice water tea coffee pepsi cola soda drink',clean:'فيري كلوروكس صابون غسيل منظف ديتول تايد معطر مطهر فلاش fairy clean cleaner detergent dettol tide clorox bleach softener',care:'شامبو معجون فرشاة كريم بلسم مزيل لوشن صابونة shampoo toothpaste toothbrush cream conditioner deodorant lotion'};
+const KW={dairy:'حليب لبن جبن جبنة زبادي روب قشطة لبنة زبدة milk laban cheese yogurt yoghurt cream butter labneh',food:'رز أرز معكرونة مكرونة زيت سكر طحين تونة عدس شعيرية بيض خبز تمر ملح بهار صلصة rice pasta oil sugar flour tuna lentil bread egg dates salt sauce noodles',drinks:'عصير ماء مياه ماي شاي قهوة بيبسي كولا مشروب صوديوم عافية العين أكوافينا juice water waters sodium mineral aquafina mai beverages beverage tea coffee pepsi cola soda drink drinks',clean:'فيري كلوروكس صابون غسيل منظف ديتول تايد معطر مطهر فلاش fairy clean cleaner detergent dettol tide clorox bleach softener',care:'شامبو معجون فرشاة كريم بلسم مزيل لوشن صابونة shampoo toothpaste toothbrush cream conditioner deodorant lotion'};
 function suggestCat(txt){txt=(txt||'').toLowerCase();for(const c of S.cats){const w=((KW[c.id]||'')+' '+(c.ar||'')+' '+(c.en||'')).toLowerCase().split(' ');if(w.some(x=>x.length>2&&txt.includes(x)))return c.id}return null}
 function demo(){const en=S.lang==='en';const P=(ar,e,bar,be,cat,price,qty,exp,used,i)=>({id:uid(),name:en?e:ar,brand:en?be:bar,cat,price,qty,expiry:exp==null?null:addDays(exp),used,added:Date.now()-i*60000,demo:true});
  return[P('حليب كامل الدسم','Full cream milk','المراعي','Almarai','dairy',.55,2,3,6,0),P('لبن','Laban','الكويتية للأغذية','KFC Dairy','dairy',.3,3,-1,1,1),P('رز بسمتي','Basmati rice','أبو كاس','Abu Kass','food',3.25,1,240,1,2),P('معكرونة','Pasta','الأمريكانا','Americana','food',.35,5,20,2,3),P('زيت نباتي','Vegetable oil','عافية','Afia','food',1.25,0,null,3,4),P('عصير برتقال','Orange juice','الربيع','Al Rabie','drinks',.45,4,12,2,5),P('سائل غسيل صحون','Dish soap','فيري','Fairy','clean',.95,0,null,4,6),P('شامبو','Shampoo','هيد آند شولدرز','Head & Shoulders','care',1.9,1,null,1,7),P('مناديل مطبخ','Kitchen towels','فاين','Fine','other',.68,2,null,2,8)]}
@@ -440,7 +441,7 @@ let AI=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').
 function applyTheme(){const t=S.set.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);document.documentElement.lang=S.lang;document.documentElement.dir=T('dir')}
 function go(t){if(t!==tab)hist.push(tab);tab=t;armed='';window.scrollTo(0,0);render()}
 function back(){tab=hist.pop()||'home';if(tab==='add'&&!D)tab='home';window.scrollTo(0,0);render()}
-function newDraft(o={}){D=Object.assign({editId:null,name:'',brand:'',cat:'',catSug:false,price:'',expiry:'',qty:1,img:'',from:{},cands:[],reading:false,res:null,toCart:false},o)}
+function newDraft(o={}){D=Object.assign({editId:null,name:'',brand:'',cat:'',catSug:false,price:'',expiry:'',qty:1,img:'',from:{},cands:[],reading:false,res:null,toCart:false,code:''},o)}
 
 // ================= الرسم =================
 function render(){applyTheme();const a=$('#app');a.innerHTML=view==='splash'?splashV():view==='notice'?noticeV():view==='intro'?introV():shell();renderSheet()}
@@ -547,7 +548,7 @@ function meV(){const st=S.set;const sg=(a,o,v)=>`<div class="seg">${o.map(x=>`<b
 
 // ---------- الإضافة ----------
 function addV(){if(!D)newDraft();const f=k=>D.from[k]?`<span class="tagimg">${T('fromImg')}</span>`:'';const c=k=>D.from[k]?'input img':'input';const rq=k=>S.req[k]?' <span style="color:var(--red)">*</span>':'';
- return `${D.editId?'':`<button class="shot" data-a="shoot">${D.img?`<img src="${D.img}" alt="">`:`${I.cam}<span>${T('snapProd')}</span>`}${D.reading?`<span class="reading">${T('reading')}</span>`:''}</button><button class="tbtn" data-a="pick" style="padding:2px 10px 8px">${T('orPick')}</button>`}
+ return `${D.editId?'':`<button class="shot" data-a="shoot">${D.img?`<img src="${D.img}" alt="">`:`${I.cam}<span>${T('snapProd')}</span>`}${D.reading?`<span class="reading">${T('reading')}</span>`:''}</button><div class="bcrow"><button class="tbtn" data-a="pick">${T('orPick')}</button><button class="tbtn" data-a="bcShoot">${T('bcShot')}</button></div>${D.code?`<p class="bccode" dir="ltr">${esc(D.code)}</p>`:''}`}
  ${D.res?`<div class="res ${D.res.ok?'ok':'bad'}">${D.res.msg}</div>`:''}
  <div class="g"><p class="label">${T('pName')} <span style="color:var(--red)">*</span> ${f('name')}</p><input class="${c('name')}" data-f="name" value="${esc(D.name)}" placeholder="${T('pNamePh')}">${D.cands.length?`<p class="label" style="margin:6px 0 4px;font-weight:500">${T('pickWord')}</p><div class="chips wrap">${D.cands.map((t,i)=>`<button class="chip ${D.name===t?'on':''}" data-a="pickName" data-v="${i}" dir="auto">${esc(t)}</button>`).join('')}</div>`:''}</div>
  <div class="row"><div class="g"><p class="label">${T('brand')}${rq('brand')} ${f('brand')}</p><input class="${c('brand')}" data-f="brand" value="${esc(D.brand)}"></div>
@@ -577,6 +578,24 @@ function catSheet(){const c=sheet.draft;return `<h3>${sheet.isNew?T('newCat'):es
  <button class="btn" data-a="catSave">${T('save')}</button>${sheet.isNew?'':`<button class="btn red sm" style="margin-top:8px" data-a="catDel">${armed==='c'+c.id?T('sure'):T('delCat')}</button>`}`}
 
 // ================= قراءة الصور =================
+// ================= الباركود: يقرأ الرقم، يدور بقاعدة بيانات مجانية، ويتذكر =================
+function loadZX(){return window.ZXing?Promise.resolve(window.ZXing):new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=()=>ok(window.ZXing);sc.onerror=no;document.head.appendChild(sc)})}
+function fileImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+async function scanCode(file){let Z;try{Z=await loadZX()}catch(e){return null}
+ const im=await fileImg(file);const hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.ITF]);
+ const rd=new Z.MultiFormatReader();rd.setHints(hints);
+ for(const max of [1400,2200]){for(const ang of [0,90,-15,15,-30,30,75,105]){try{const k=Math.min(1,max/Math.max(im.width,im.height)),w=im.width*k,h=im.height*k,a=ang*Math.PI/180,cw=Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a)),ch=Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a));
+   const cv=document.createElement('canvas');cv.width=Math.round(cw);cv.height=Math.round(ch);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.translate(cw/2,ch/2);g.rotate(a);g.drawImage(im,-w/2,-h/2,w,h);
+   const lum=new Z.HTMLCanvasElementLuminanceSource(cv),bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(lum));const r=rd.decode(bmp);if(r&&r.getText())return r.getText()}catch(e){}}}
+ return null}
+async function lookCode(code){const f='fields=product_name,product_name_ar,product_name_en,generic_name,brands,categories_tags';
+ for(const host of ['world.openfoodfacts.org','world.openproductsfacts.org','world.openbeautyfacts.org']){try{const r=await fetch(`https://${host}/api/v2/product/${encodeURIComponent(code)}.json?${f}`);if(!r.ok)continue;const j=await r.json();if(j&&j.status===1&&j.product){const p=j.product;const nm=(S.lang==='en'?(p.product_name_en||p.product_name):(p.product_name_ar||p.product_name))||p.generic_name||'';const br=(p.brands||'').split(',')[0].trim();if(nm||br)return{name:nm.trim(),brand:br,tags:(p.categories_tags||[]).join(' ').replace(/[a-z]{2}:/g,'').replace(/-/g,' ')}}}catch(e){}}
+ return null}
+async function applyCode(code){D.code=code;const k=(S.codes||{})[code];
+ if(k){D.name=k.name;D.brand=k.brand||'';if(k.cat){D.cat=k.cat;D.catSug=false}D.from.name=1;if(k.brand)D.from.brand=1;D.res={ok:true,msg:T('bcKnown')};return true}
+ const v=await lookCode(code);if(v){if(v.name){D.name=v.name.slice(0,60);D.from.name=1}if(v.brand){D.brand=v.brand.slice(0,40);D.from.brand=1}const s=suggestCat([v.name,v.brand,v.tags].join(' '));if(s){D.cat=s;D.catSug=true}D.res={ok:true,msg:T('bcFound')};return true}
+ D.res={ok:true,msg:T('bcNew')};return false}
+
 function shrink(file,max=560,q=.72){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function loadOCR(){return window.Tesseract?Promise.resolve(window.Tesseract):new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=no;document.head.appendChild(sc)})}
 const lastDay=(y,m)=>new Date(y,m,0).getDate();
@@ -586,6 +605,7 @@ const STOP=/^(exp|expiry|lot|batch|mfg|mfd|net|wt|weight|ml|ltr|gm|kg|www|com|in
 function ocrCands(text){const c=[];text.split(/\n+/).map(l=>l.replace(/[|_~`«»"“”]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean).forEach((l,i)=>{const w=l.split(' ').filter(x=>/[A-Za-z؀-ۿ]{3,}/.test(x)&&!STOP.test(x.replace(/[^A-Za-z]/g,'')));if(!w.length)return;const t=w.slice(0,3).join(' ').replace(/[^A-Za-z؀-ۿ0-9 \-&']/g,'').trim();if(t.length<3||t.length>32)return;const L2=t.replace(/[^A-Za-z]/g,''),up=L2?L2.replace(/[^A-Z]/g,'').length/L2.length:0;if(!c.some(x=>x.t.toLowerCase()===t.toLowerCase()))c.push({t,s:up*2+Math.min(t.length,14)/7-i*.25})});return c.sort((a,b)=>b.s-a.s).slice(0,5).map(x=>x.t)}
 async function readPhoto(file,kind){D.reading=true;D.res=null;render();
  try{let lim=null;try{lim=AI&&await AI.limits()}catch(e){}
+  if(kind==='code'){const code=await scanCode(file);if(code)await applyCode(code);else D.res={ok:false,msg:T('bcNone')};D.reading=false;render();return}
   if(AI&&lim&&lim.images){const cats=S.cats.map(c=>`${c.id}=${catName(c)}`).join(', '),lang=S.lang==='en'?'English':'Arabic';
    const prompt=kind==='prod'?`You read photos of household products in Kuwait. Copy only what is clearly printed; never guess. Return ONLY JSON: {"name": short product name in ${lang} or null, "brand": brand as written or null, "category": one id from [${cats}] or null, "expiry": "YYYY-MM-DD" only if an expiry date is clearly printed else null}`:kind==='price'?`The image shows a price tag in Kuwait. Return ONLY JSON: {"price": price in KWD as a number with 3 decimals (550 fils = 0.550) or null}`:`The image shows a product's expiry date. Return ONLY JSON: {"expiry": "YYYY-MM-DD" (month/year only → last day of month) or null}. Today is ${isoD(new Date())}.`;
    const v=await AI.json(prompt,{images:[file],modelTier:'quick'})||{};
@@ -594,9 +614,10 @@ async function readPhoto(file,kind){D.reading=true;D.res=null;render();
    if(v.price!=null&&!isNaN(+v.price)){D.price=(+v.price).toFixed(3);D.from.price=1}
    if(v.expiry&&/^\d{4}-\d{2}-\d{2}$/.test(v.expiry)){D.expiry=v.expiry;D.from.expiry=1}
    D.res=v.name||v.price||v.expiry?{ok:true,msg:T('readOk')}:{ok:false,msg:T('readBad')}}
-  else{let Tz;try{Tz=await loadOCR()}catch(e){D.reading=false;D.res={ok:false,msg:T('ocrFail')};render();return}
-   const r=await Tz.recognize(file,'eng');const text=(r&&r.data&&r.data.text)||'',all=text.replace(/\n/g,' ');let got=0;
-   if(kind==='prod'){D.cands=ocrCands(text);got=D.cands.length;const e=ocrExpiry(all);if(e){D.expiry=e;D.from.expiry=1;got++}}
+  else{if(kind==='prod'||kind==='code'){const code=await scanCode(file);if(code){await applyCode(code);D.reading=false;D.cands=[];render();return}if(kind==='code'){D.res={ok:false,msg:T('bcNone')};D.reading=false;render();return}}
+   let Tz;try{Tz=await loadOCR()}catch(e){D.reading=false;D.res={ok:false,msg:T('ocrFail')};render();return}
+   const r=await Tz.recognize(file,'ara+eng');const text=(r&&r.data&&r.data.text)||'',all=text.replace(/\n/g,' ');let got=0;const good=new Set(((r&&r.data&&r.data.words)||[]).filter(w=>w.confidence>=80&&(/[؀-ۿ]{2,}/.test(w.text)||/^[A-Za-z][A-Za-z'&-]{2,}$/.test(w.text)&&/[aeiouAEIOU]/.test(w.text))).map(w=>w.text.replace(/[^A-Za-z؀-ۿ'&-]/g,'').toLowerCase()));
+   if(kind==='prod'){D.cands=ocrCands(text).filter(c=>c.split(' ').every(w=>good.has(w.replace(/[^A-Za-z؀-ۿ'&-]/g,'').toLowerCase())));got=D.cands.length;const e=ocrExpiry(all);if(e){D.expiry=e;D.from.expiry=1;got++}}
    if(kind==='price'){const p=ocrPrice(all);if(p){D.price=p;D.from.price=1;got++}}
    if(kind==='expiry'){const e=ocrExpiry(all);if(e){D.expiry=e;D.from.expiry=1;got++}}
    D.res=got?{ok:true,msg:T('readOk')}:{ok:false,msg:T('readBad')}}
@@ -605,6 +626,7 @@ async function readPhoto(file,kind){D.reading=true;D.res=null;render();
  D.reading=false;render()}
 async function onFile(file){if(!file)return;let img;try{img=await shrink(file)}catch(e){return}
  if(photoFor==='price'||photoFor==='expiry'){if(D)readPhoto(file,photoFor);return}
+ if(photoFor==='code'){if(!D)newDraft();if(tab!=='add'){hist.push(tab);tab='add'}readPhoto(file,'code');return}
  if(!D)newDraft();D.img=img;if(tab!=='add'){hist.push(tab);tab='add';window.scrollTo(0,0)}readPhoto(file,'prod')}
 ['cam','pick'].forEach(id=>$('#'+id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';onFile(f)}));
 
@@ -624,12 +646,12 @@ const A={
  cam(v){sheet=null;renderSheet();newDraft({toCart:v==='cart'});photoFor='prod';$('#cam').click()},
  manual(v){sheet=null;newDraft({toCart:v==='cart'});go('add')},
  shoot(){if(!D.reading){photoFor='prod';$('#cam').click()}},pick(){photoFor='prod';$('#pick').click()},
- subShot(v){photoFor=v;$('#cam').click()},
+ subShot(v){photoFor=v;$('#cam').click()},bcShoot(){if(!D||!D.reading){photoFor='code';$('#cam').click()}},
  pickName(i){D.name=D.cands[+i];D.from.name=1;if(!D.cat){const s=suggestCat(D.name);if(s){D.cat=s;D.catSug=true}}render()},
  dq(v){D.qty=Math.max(0,D.qty+(+v));render()},
  saveProd(){if(!D.name.trim())return toast(T('needF',T('pName')));
   for(const k of ['brand','cat','price','expiry'])if(S.req[k]&&!(k==='price'?+D.price:D[k]))return toast(T('needF',T({brand:'fBrand',cat:'fCat',price:'fPrice',expiry:'fExp'}[k])));
-  const o={name:D.name.trim(),brand:D.brand.trim(),cat:D.cat||suggestCat(D.name+' '+D.brand)||'other',price:+D.price||0,expiry:D.expiry||null,qty:D.qty};
+  const o={name:D.name.trim(),brand:D.brand.trim(),cat:D.cat||suggestCat(D.name+' '+D.brand)||'other',price:+D.price||0,expiry:D.expiry||null,qty:D.qty};if(D.code){S.codes=S.codes||{};S.codes[D.code]={name:o.name,brand:o.brand,cat:o.cat}}
   if(D.editId){Object.assign(S.products.find(x=>x.id===D.editId),o);save();D=null;back();toast(T('saved'));return}
   const p=Object.assign({id:uid(),img:D.img,used:0,added:Date.now()},o);if(D.toCart){p.qty=Math.min(p.qty,0)||0;S.cart[p.id]={qty:Math.max(1,D.qty),got:false}}S.products.push(p);
   const tc=D.toCart;D=null;save();back();toast(tc?T('addedToCart'):T('added'))},
