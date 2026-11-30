@@ -242,7 +242,13 @@ main.mhome{height:100dvh;overflow:hidden;padding:calc(10px + env(safe-area-inset
 .npop .nhd{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:14px}
 .npop .nhd b{font-size:21px;font-weight:600}
 .npop .input{height:52px;text-align:center;font-size:17px;margin-bottom:10px}
-.toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:15px;font-weight:500;opacity:0;transition:.25s;z-index:70;max-width:92vw;text-align:center;display:flex;gap:12px;align-items:center;pointer-events:none}
+
+/* polish v1 (shared) */
+.toast2{width:max-content;max-width:min(92vw,420px);line-height:1.45}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.input.bad,input.bad,select.bad,textarea.bad,.bad-grp{outline:2px solid #D93C3C!important;outline-offset:1px}
+.ferr{color:#D93C3C;font-size:14px;font-weight:600;margin:4px 2px 0}
+.toast{width:max-content;max-width:min(92vw,420px);line-height:1.45;position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:15px;font-weight:500;opacity:0;transition:.25s;z-index:70;max-width:92vw;text-align:center;display:flex;gap:12px;align-items:center;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:#6FE3B0;font-weight:700}
 .demo{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 0}
@@ -292,7 +298,7 @@ html.fkg-on,html.fkg-on body{overflow:hidden}
 <body>
 <div class="app" id="app"></div>
 <div id="sheet"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" accept="image/*" capture="environment" id="cam" hidden>
 <input type="file" accept="image/*" id="pick" hidden>
 <script>
@@ -353,7 +359,7 @@ ar:{dir:'rtl',tagline:'منتجات بيتك في مكان واحد',noticeT:'ت
  namePrompt:'سجّل اسمك',namePh:'اكتب اسمك',reg:'سجّل',cancel:'إلغاء',needName:'اكتب اسمك',saved:'انحفظ',
  home:'الرئيسية',prods:'منتجاتي',cart:'السلة',smart:'ذكي',me:'حسابي',low:'قرب يخلص',exp:'الصلاحية',all:'الكل',notifs:'التنبيهات',
  nProdsHome:(n,k)=>`${n} منتج بالبيت · ${k} متوفر`,emptyProds:'ما في منتجات للحين — صوّرها',snap:'صوّر',toCart:'للسلة',
- cartSub:(n,t)=>`${n} أغراض · تقريبًا ${t}`,cartEmpty:'السلة فاضية',lowSub:(n,o)=>o?`${n} منتجات · ${o} خلص`:`${n} منتجات قربت تخلص`,lowEmpty:'كل شي متوفر',
+ cartSub:(n,t)=>`${n} أغراض · تقريبًا ${t}`,cartEmpty:'السلة فاضية',cartEmptyD:'أي منتج تخلص كميته ينضاف هني تلقائيًا — أو اضغط «+» على أي منتج.',emptyProdsD:'صوّر المنتج أو امسح الباركود، وتابع كميته وصلاحيته.',lowSub:(n,o)=>o?`${n} منتجات · ${o} خلص`:`${n} منتجات قربت تخلص`,lowEmpty:'كل شي متوفر',
  expSub:n=>n?`${n} منتجات تحتاج انتباه`:'كل الصلاحيات تمام',expEmpty:'ما في صلاحيات مسجلة',expired:'انتهى',daysLeft:d=>d===0?'ينتهي اليوم':`باقي ${d} يوم`,expAgo:d=>`انتهى من ${d} يوم`,
  ok:'متوفر',out:'نفد',inCart:'بالسلة',search:'دوّر منتج',noRes:'ما في نتائج',manual:'إضافة يدوي',addCam:'صوّر منتج',
  addT:'إضافة منتج',editT:'تعديل منتج',snapProd:'صوّر المنتج',orPick:'أو ارفع صورة من الألبوم',reading:'جاري قراءة الصورة…',
@@ -376,7 +382,7 @@ en:{dir:'ltr',tagline:'All your home products in one place',noticeT:'A friendly 
  namePrompt:'Enter your name',namePh:'Your name',reg:'Save',cancel:'Cancel',needName:'Enter your name',saved:'Saved',
  home:'Home',prods:'My products',cart:'Cart',smart:'Smart',me:'Account',low:'Running low',exp:'Expiry',all:'All',notifs:'Alerts',
  nProdsHome:(n,k)=>`${n} at home · ${k} in stock`,emptyProds:'No products yet — snap one',snap:'Snap',toCart:'To cart',
- cartSub:(n,t)=>`${n} items · approx ${t}`,cartEmpty:'Your cart is empty',lowSub:(n,o)=>o?`${n} items · ${o} out`:`${n} running low`,lowEmpty:'Everything is in stock',
+ cartSub:(n,t)=>`${n} items · approx ${t}`,cartEmpty:'Your cart is empty',cartEmptyD:'Anything that runs out is added here automatically — or tap “+” on any product.',emptyProdsD:'Snap the product or scan its barcode, then track quantity and expiry.',lowSub:(n,o)=>o?`${n} items · ${o} out`:`${n} running low`,lowEmpty:'Everything is in stock',
  expSub:n=>n?`${n} need attention`:'All dates are fine',expEmpty:'No expiry dates yet',expired:'Expired',daysLeft:d=>d===0?'Expires today':`${d} days left`,expAgo:d=>`Expired ${d} days ago`,
  ok:'In stock',out:'Out',inCart:'In cart',search:'Search products',noRes:'No results',manual:'Add manually',addCam:'Snap a product',
  addT:'Add product',editT:'Edit product',snapProd:'Snap the product',orPick:'or upload a photo',reading:'Reading the photo…',
@@ -407,6 +413,8 @@ const addDays=n=>{const d=todayD();d.setDate(d.getDate()+n);return isoD(d)};
 const daysLeft=e=>e?Math.round((new Date(e+'T00:00')-todayD())/864e5):null;
 const fmtD=e=>{try{return new Date(e+'T12:00').toLocaleDateString(S.lang==='en'?'en-GB':'ar-KW-u-nu-latn',{day:'numeric',month:'short',year:'numeric'})}catch(x){return e}};
 let toastT,toastUndo=null;
+const fieldErr=(sel,msg)=>{try{document.querySelectorAll('.ferr').forEach(e=>e.remove());const el=typeof sel==='string'?document.querySelector(sel):sel;if(el){el.classList.add(el.matches('input,select,textarea')?'bad':'bad-grp');el.setAttribute('aria-invalid','true');const p=document.createElement('p');p.className='ferr';p.setAttribute('role','alert');p.textContent=msg;el.insertAdjacentElement('afterend',p);el.scrollIntoView({block:'center',behavior:'smooth'});if(el.matches('input,select,textarea'))el.focus({preventScroll:true})}}catch(e){}return toast(msg)};
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('bad')){t.classList.remove('bad');t.removeAttribute('aria-invalid');const n=t.nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove()}},true);
 const toast=(m,undo)=>{const t=$('#toast');toastUndo=undo||null;t.innerHTML=`<span>${esc(m)}</span>${undo?`<button data-a="toastUndo">${T('undo')}</button>`:''}`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),undo?3800:2200)};
 
 // ================= البيانات =================
@@ -496,16 +504,16 @@ function prodsV(){const P=S.products,used=S.cats.filter(c=>P.some(p=>p.cat===c.i
  return `<div class="row" style="margin-bottom:8px"><button class="btn sm" data-a="cam" data-v="prod">${I.cam} ${T('addCam')}</button><button class="btn soft sm" data-a="manual" data-v="prod">${I.edit} ${T('manual')}</button></div>
  <label class="search">${I.search}<input id="q" placeholder="${T('search')}" value="${esc(q)}"></label>
  <div class="chips" style="margin-bottom:8px">${F.map(([k,l])=>`<button class="chip ${flt===k?'on':''}" data-a="flt" data-v="${k}">${esc(l)} <em>${P.filter(p=>m(p,k)).length}</em></button>`).join('')}</div>
- ${list.length?list.map(prodRow).join(''):`<div class="empty"><b>${P.length?T('noRes'):T('emptyProds')}</b></div>`}`}
+ ${list.length?list.map(prodRow).join(''):`<div class="empty"><b>${P.length?T('noRes'):T('emptyProds')}</b>${P.length?'':`<p style="margin:4px 0 8px">${T('emptyProdsD')}</p>`}</div>`}`}
 
 // ---------- السلة ----------
 function cartV(){const P=S.products;const items=Object.entries(S.cart).map(([id,c])=>({p:P.find(x=>x.id===id),c})).filter(x=>x.p);
  const left=items.filter(x=>!x.c.got),got=items.length-left.length,total=left.reduce((s,x)=>s+(x.p.price||0)*x.c.qty,0);const miss=P.filter(p=>stat(p)!=='ok'&&!S.cart[p.id]);
  return `<div class="row" style="margin-bottom:8px"><button class="btn sm" data-a="cam" data-v="cart">${I.cam} ${T('addCam')}</button><button class="btn soft sm" data-a="manual" data-v="cart">${I.edit} ${T('manual')}</button></div>
- ${items.length?`${items.map(({p,c})=>`<div class="prod ${c.got?'got':''}"><button class="check ${c.got?'on':''}" data-a="got" data-v="${p.id}">${c.got?I.check:''}</button>${tileHTML(p)}<div class="pinfo"><div class="pname">${esc(p.name)}</div><div class="pmeta">${p.price?kd(p.price*c.qty):T('noPrice')}</div></div><div class="qty"><button data-a="cq" data-v="${p.id}|-1">${I.minus}</button><b>${c.qty}</b><button data-a="cq" data-v="${p.id}|1">${I.plus}</button></div></div>`).join('')}
+ ${items.length?`${items.map(({p,c})=>`<div class="prod ${c.got?'got':''}"><button class="check ${c.got?'on':''}" data-a="got" data-v="${p.id}">${c.got?I.check:''}</button>${tileHTML(p)}<div class="pinfo"><div class="pname">${esc(p.name)}</div><div class="pmeta">${p.price?kd(p.price*c.qty):T('noPrice')}</div></div><div class="qty"><button data-a="cq" data-v="${p.id}|-1" aria-label="${S.lang==='en'?'Decrease':'أنقص'}">${I.minus}</button><b>${c.qty}</b><button data-a="cq" data-v="${p.id}|1" aria-label="${S.lang==='en'?'Increase':'زِد'}">${I.plus}</button></div></div>`).join('')}
  <div class="total"><div><span>${T('total')}</span><div class="pmeta">${T('left',left.length)}</div></div><b>${kd(total)}</b></div>
- ${got?`<button class="btn green" data-a="doneShop" style="margin-bottom:6px">${I.check} ${T('done')}</button>`:''}<button class="btn soft" data-a="share">${I.share} ${T('share')}</button><p class="demo">${T('shopHint')}</p>`:`<div class="empty"><b>${T('cartEmpty')}</b></div>`}
- ${miss.length?`<div class="sec"><b>${T('missing')}</b><span>${miss.length}</span></div>${miss.map(p=>`<div class="prod">${tileHTML(p)}<div class="pinfo"><div class="pname">${esc(p.name)}</div><div class="tags"><span class="tag t-${stat(p)}">${T(stat(p))}</span></div></div><button class="btn sm" style="width:auto;padding:0 12px" data-a="addCart" data-v="${p.id}">${I.plus}</button></div>`).join('')}${miss.length>1?`<button class="btn soft sm" data-a="lowToCart">${T('addAll')}</button>`:''}`:''}`}
+ ${got?`<button class="btn green" data-a="doneShop" style="margin-bottom:6px">${I.check} ${T('done')}</button>`:''}<button class="btn soft" data-a="share">${I.share} ${T('share')}</button><p class="demo">${T('shopHint')}</p>`:`<div class="empty"><b>${T('cartEmpty')}</b><p style="margin:4px 0 0">${T('cartEmptyD')}</p></div>`}
+ ${miss.length?`<div class="sec"><b>${T('missing')}</b><span>${miss.length}</span></div>${miss.map(p=>`<div class="prod">${tileHTML(p)}<div class="pinfo"><div class="pname">${esc(p.name)}</div><div class="tags"><span class="tag t-${stat(p)}">${T(stat(p))}</span></div></div><button class="btn sm" style="width:auto;padding:0 12px" data-a="addCart" data-v="${p.id}" aria-label="${S.lang==='en'?'Add to cart':'أضف للسلة'}">${I.plus}</button></div>`).join('')}${miss.length>1?`<button class="btn soft sm" data-a="lowToCart">${T('addAll')}</button>`:''}`:''}`}
 
 // ---------- الصلاحية ----------
 function expRow(p){const e=expState(p);const box=e==='none'?`<div class="expd t-out"><b>—</b></div>`:`<div class="expd ${e==='ok'?'t-ok':'t-exp'}"><b>${fmtD(p.expiry)}</b><span>${expLabel(p)}</span></div>`;return `<button class="prod" style="width:100%;text-align:start" data-a="prod" data-v="${p.id}">${tileHTML(p)}<span class="pinfo"><div class="pname">${esc(p.name)}</div><div class="pmeta">${esc(p.brand||catName(catOf(p.cat)))}</div></span>${box}</button>`}
@@ -531,7 +539,7 @@ function smartV(){const P=S.products,dl=p=>daysLeft(p.expiry),ins=[];
 // ---------- حسابي ----------
 function meV(){const st=S.set;const sg=(a,o,v)=>`<div class="seg">${o.map(x=>`<button class="${String(v)===String(x[0])?'on':''}" data-a="${a}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
  return `${FKG.card()}<div class="card"><div class="set"><span class="si">${I.user}</span><span class="tx">${T('name')}</span><input class="input" style="width:150px;height:42px" id="setName" value="${esc(S.user.name)}"></div>
- <div class="set"><span class="si">${I.users}</span><span class="tx">${T('family')}</span><div class="qty"><button data-a="fam" data-v="-1">${I.minus}</button><b>${S.user.family||3}</b><button data-a="fam" data-v="1">${I.plus}</button></div></div>
+ <div class="set"><span class="si">${I.users}</span><span class="tx">${T('family')}</span><div class="qty"><button data-a="fam" data-v="-1" aria-label="${S.lang==='en'?'Decrease':'أنقص'}">${I.minus}</button><b>${S.user.family||3}</b><button data-a="fam" data-v="1" aria-label="${S.lang==='en'?'Increase':'زِد'}">${I.plus}</button></div></div>
  <div class="set"><span class="si">${I.globe}</span><span class="tx">${T('lang')}</span>${sg('setLang',[['ar','العربية'],['en','English']],S.lang)}</div>
  <div class="set"><span class="si">${I.moon}</span><span class="tx">${T('theme')}</span>${sg('setTheme',[['auto',T('auto')],['light',T('light')],['dark',T('dark')]],st.theme)}</div></div>
  <div class="card"><button class="set" data-a="tgl" data-v="expiryAlerts"><span class="si">${I.bell}</span><span class="tx">${T('expAlerts')}</span><span class="sw ${st.expiryAlerts?'on':''}"></span></button>
@@ -555,7 +563,7 @@ function addV(){if(!D)newDraft();const f=k=>D.from[k]?`<span class="tagimg">${T(
  <div class="g"><p class="label">${T('category')}${rq('cat')}${D.catSug?` <span class="tagimg">${T('suggested')}</span>`:''}</p><select class="input" data-f="cat"><option value="">—</option>${S.cats.map(x=>`<option value="${x.id}" ${D.cat===x.id?'selected':''}>${esc(catName(x))}</option>`).join('')}</select></div></div>
  <div class="row"><div class="g"><p class="label">${T('price')}${rq('price')} ${f('price')}</p><input class="${c('price')}" data-f="price" type="number" step="0.005" inputmode="decimal" value="${esc(D.price)}" placeholder="0.000"></div><button class="mshot" data-a="subShot" data-v="price" aria-label="price photo">${I.tag}</button></div>
  <div class="row"><div class="g"><p class="label">${T('expiry')}${rq('expiry')} ${f('expiry')}</p><input class="${c('expiry')}" data-f="expiry" type="date" value="${esc(D.expiry)}"></div><button class="mshot" data-a="subShot" data-v="expiry" aria-label="expiry photo">${I.cal}</button></div>
- <div class="g"><p class="label">${T('qtyNow')}</p><div class="stepper"><button data-a="dq" data-v="-1">${I.minus}</button><b>${D.qty}</b><button data-a="dq" data-v="1">${I.plus}</button></div></div>
+ <div class="g"><p class="label">${T('qtyNow')}</p><div class="stepper"><button data-a="dq" data-v="-1" aria-label="${S.lang==='en'?'Decrease':'أنقص'}">${I.minus}</button><b>${D.qty}</b><button data-a="dq" data-v="1" aria-label="${S.lang==='en'?'Increase':'زِد'}">${I.plus}</button></div></div>
  <button class="btn" data-a="saveProd">${I.check} ${D.editId?T('saveEdit'):T('saveProd')}</button>`}
 
 // ================= النوافذ =================
@@ -564,7 +572,7 @@ function renderSheet(){const el=$('#sheet');if(!sheet){el.innerHTML='';return}
  el.innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" role="dialog"><div class="grab"></div>${c}</div></div>`}
 function prodSheet(){const p=S.products.find(x=>x.id===sheet.id);if(!p)return'';const s=stat(p);
  return `<h3>${tileHTML(p)}<span>${esc(p.name)}<small style="display:block;font-size:14px;color:var(--muted);font-weight:400">${esc(p.brand||catName(catOf(p.cat)))}</small></span></h3>
- <div class="card"><div class="kv"><span>${T('qtyNow')}</span><div class="qty"><button data-a="qty" data-v="${p.id}|-1">${I.minus}</button><b>${p.qty}</b><button data-a="qty" data-v="${p.id}|1">${I.plus}</button></div></div>
+ <div class="card"><div class="kv"><span>${T('qtyNow')}</span><div class="qty"><button data-a="qty" data-v="${p.id}|-1" aria-label="${S.lang==='en'?'Decrease':'أنقص'}">${I.minus}</button><b>${p.qty}</b><button data-a="qty" data-v="${p.id}|1" aria-label="${S.lang==='en'?'Increase':'زِد'}">${I.plus}</button></div></div>
  <div class="kv"><span>${T('category')}</span><b>${esc(catName(catOf(p.cat)))}</b></div><div class="kv"><span>${T('price')}</span><b>${p.price?kd(p.price):'—'}</b></div><div class="kv"><span>${T('expiry')}</span><b>${p.expiry?fmtD(p.expiry)+' · '+expLabel(p):'—'}</b></div></div>
  <div class="row"><button class="btn soft sm" data-a="editProd" data-v="${p.id}">${I.edit} ${T('editT')}</button><button class="btn ${S.cart[p.id]?'soft':''} sm" data-a="toggleCart" data-v="${p.id}">${I.cart} ${S.cart[p.id]?T('rmCart'):T('addToCart')}</button></div>
  <button class="btn red sm" style="margin-top:8px" data-a="delProd" data-v="${p.id}">${armed==='p'+p.id?T('sure'):T('del')}</button>`}
@@ -636,7 +644,7 @@ const A={
  skipSplash(){endSplash()},
  noticeOk(){S.flags.notice=true;save();view='intro';render()},
  introNext(){S.flags.intro=true;save();view='app';tab='home';hist=[];showName=!S.flags.asked&&!S.user.name;render()},
- npSave(){const n=$('#npName').value.trim();if(!n)return toast(T('needName'));S.user.name=n;S.flags.asked=true;showName=false;save();render();toast(T('saved'))},
+ npSave(){const n=$('#npName').value.trim();if(!n)return fieldErr('#npName',T('needName'));S.user.name=n;S.flags.asked=true;showName=false;save();render();toast(T('saved'))},
  npCancel(){S.flags.asked=true;showName=false;save();render()},
  tab(v){hist=[];tab=v;armed='';q='';if(v==='prods')flt='all';window.scrollTo(0,0);render()},
  back(){back()},
@@ -649,8 +657,8 @@ const A={
  subShot(v){photoFor=v;$('#cam').click()},bcShoot(){if(!D||!D.reading){photoFor='code';$('#cam').click()}},
  pickName(i){D.name=D.cands[+i];D.from.name=1;if(!D.cat){const s=suggestCat(D.name);if(s){D.cat=s;D.catSug=true}}render()},
  dq(v){D.qty=Math.max(0,D.qty+(+v));render()},
- saveProd(){if(!D.name.trim())return toast(T('needF',T('pName')));
-  for(const k of ['brand','cat','price','expiry'])if(S.req[k]&&!(k==='price'?+D.price:D[k]))return toast(T('needF',T({brand:'fBrand',cat:'fCat',price:'fPrice',expiry:'fExp'}[k])));
+ saveProd(){if(!D.name.trim())return fieldErr('[data-f=name]',T('needF',T('pName')));
+  for(const k of ['brand','cat','price','expiry'])if(S.req[k]&&!(k==='price'?+D.price:D[k]))return fieldErr('[data-f='+k+']',T('needF',T({brand:'fBrand',cat:'fCat',price:'fPrice',expiry:'fExp'}[k])));
   const o={name:D.name.trim(),brand:D.brand.trim(),cat:D.cat||suggestCat(D.name+' '+D.brand)||'other',price:+D.price||0,expiry:D.expiry||null,qty:D.qty};if(D.code){S.codes=S.codes||{};S.codes[D.code]={name:o.name,brand:o.brand,cat:o.cat}}
   if(D.editId){Object.assign(S.products.find(x=>x.id===D.editId),o);save();D=null;back();toast(T('saved'));return}
   const p=Object.assign({id:uid(),img:D.img,used:0,added:Date.now()},o);if(D.toCart){p.qty=Math.min(p.qty,0)||0;S.cart[p.id]={qty:Math.max(1,D.qty),got:false}}S.products.push(p);
