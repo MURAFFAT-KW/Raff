@@ -621,11 +621,18 @@ async function scanCode(file){let Z,im;try{Z=await loadZX();im=await fileImg(fil
    const cv=document.createElement('canvas');cv.width=Math.round(cw);cv.height=Math.round(ch);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.translate(cw/2,ch/2);g.rotate(a);g.drawImage(im,-w/2,-h/2,w,h);
    const lum=new Z.HTMLCanvasElementLuminanceSource(cv),bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(lum));const r=rd.decode(bmp);if(r&&r.getText())return r.getText()}catch(e){}}}
  return null}
+// FIKKHA AI Worker: shared barcode names (/code) + photo reading with Gemini (/vision). The key stays in Cloudflare.
+const RAFFW='https://raff-ai.dentistalfahad.workers.dev';
+async function wfetch(path,opt,ms){const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),ms);try{const r=await fetch(RAFFW+path,Object.assign({},opt||{},ac?{signal:ac.signal}:{}));if(!r.ok)return null;return await r.json()}catch(e){return null}finally{clearTimeout(tm)}}
+async function sharedCode(code){const j=await wfetch('/code?c='+encodeURIComponent(code),null,6000);return j&&j.name?j:null}
+function shareCode(code,o){if(!code||!o.name||String(code).replace(/\D/g,'').length<8)return;wfetch('/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,name:o.name,brand:o.brand,cat:o.cat})},8000)}
+async function visionJSON(prompt,file){let img;try{img=await shrink(file,1024,.8)}catch(e){return null}return await wfetch('/vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,image:img})},25000)}
 async function lookCode(code){const f='fields=product_name,product_name_ar,product_name_en,generic_name,brands,categories_tags';
  for(const host of ['world.openfoodfacts.org','world.openproductsfacts.org','world.openbeautyfacts.org']){try{const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),7000);let r;try{r=await fetch(`https://${host}/api/v2/product/${encodeURIComponent(code)}.json?${f}`,ac?{signal:ac.signal}:{})}finally{clearTimeout(tm)}if(!r.ok)continue;const j=await r.json();if(j&&j.status===1&&j.product){const p=j.product;const nm=(S.lang==='en'?(p.product_name_en||p.product_name):(p.product_name_ar||p.product_name))||p.generic_name||'';const br=(p.brands||'').split(',')[0].trim();if(nm||br)return{name:nm.trim(),brand:br,tags:(p.categories_tags||[]).join(' ').replace(/[a-z]{2}:/g,'').replace(/-/g,' ')}}}catch(e){}}
  return null}
 async function applyCode(code,D){D.code=code;const k=(S.codes||{})[code];
  if(k){D.name=k.name;D.brand=k.brand||'';if(k.cat){D.cat=k.cat;D.catSug=false}D.from.name=1;if(k.brand)D.from.brand=1;D.res={ok:true,msg:T('bcKnown')};return true}
+ const sh=await sharedCode(code);if(sh){D.name=String(sh.name).slice(0,60);D.from.name=1;if(sh.brand){D.brand=String(sh.brand).slice(0,40);D.from.brand=1}if(sh.cat&&S.cats.some(c=>c.id===sh.cat)){D.cat=sh.cat;D.catSug=true}D.res={ok:true,msg:T('bcFound')};return true}
  const v=await lookCode(code);if(v){if(v.name){D.name=v.name.slice(0,60);D.from.name=1}if(v.brand){D.brand=v.brand.slice(0,40);D.from.brand=1}const s=suggestCat([v.name,v.brand,v.tags].join(' '));if(s){D.cat=s;D.catSug=true}D.res={ok:true,msg:T('bcFound')};return true}
  D.res={ok:true,msg:T('bcNew')};return false}
 
@@ -643,9 +650,9 @@ async function readPhoto(file,kind){const d=D;if(!d)return;d.reading=true;d.res=
   if(kind==='prod'||kind==='code'){code=await scanCode(file);const known=code?await applyCode(code,d):false;
    if(known){d.cands=[];return done()}if(kind==='code'){if(!code)d.res={ok:false,msg:T('bcNone')};return done()}}
   let got=0;
-  if(AI&&lim&&lim.images){try{const cats=S.cats.map(c=>`${c.id}=${catName(c)}`).join(', '),lang=S.lang==='en'?'English':'Arabic';
+  {try{const viaClaude=!!(AI&&lim&&lim.images);const cats=S.cats.map(c=>`${c.id}=${catName(c)}`).join(', '),lang=S.lang==='en'?'English':'Arabic';
    const prompt=kind==='prod'?`You read photos of household products in Kuwait. Copy only what is clearly printed; never guess. Return ONLY JSON: {"name": short product name in ${lang} or null, "brand": brand as written or null, "category": one id from [${cats}] or null, "expiry": "YYYY-MM-DD" only if an expiry date is clearly printed else null}`:kind==='price'?`The image shows a price tag in Kuwait. Return ONLY JSON: {"price": price in KWD as a number with 3 decimals (550 fils = 0.550) or null}`:`The image shows a product's expiry date. Return ONLY JSON: {"expiry": "YYYY-MM-DD" (month/year only → last day of month) or null}. Today is ${isoD(new Date())}.`;
-   const v=await AI.json(prompt,{images:[file],modelTier:'quick'})||{};
+   const v=(viaClaude?await AI.json(prompt,{images:[file],modelTier:'quick'}):await visionJSON(prompt,file))||{};
    if(v.name){d.name=String(v.name).slice(0,60);d.from.name=1;got++}if(v.brand){d.brand=String(v.brand).slice(0,40);d.from.brand=1}
    if(v.category&&S.cats.some(c=>c.id===v.category)){d.cat=v.category;d.catSug=true}
    if(v.price!=null&&!isNaN(+v.price)&&+v.price>0){d.price=(+v.price).toFixed(3);d.from.price=1;got++}
@@ -687,7 +694,7 @@ const A={
  dq(v){D.qty=Math.max(0,D.qty+(+v));render()},
  saveProd(){if(!D.name.trim())return fieldErr('[data-f=name]',T('needF',T('pName')));
   for(const k of ['brand','cat','price','expiry'])if(S.req[k]&&!(k==='price'?+D.price:D[k]))return fieldErr('[data-f='+k+']',T('needF',T({brand:'fBrand',cat:'fCat',price:'fPrice',expiry:'fExp'}[k])));
-  const o={name:D.name.trim(),brand:D.brand.trim(),cat:D.cat||suggestCat(D.name+' '+D.brand)||'other',price:Math.max(0,+D.price||0),expiry:D.expiry||null,qty:Math.max(0,D.qty|0)};if(D.code){S.codes=S.codes||{};S.codes[D.code]={name:o.name,brand:o.brand,cat:o.cat}}
+  const o={name:D.name.trim(),brand:D.brand.trim(),cat:D.cat||suggestCat(D.name+' '+D.brand)||'other',price:Math.max(0,+D.price||0),expiry:D.expiry||null,qty:Math.max(0,D.qty|0)};if(D.code){S.codes=S.codes||{};S.codes[D.code]={name:o.name,brand:o.brand,cat:o.cat};shareCode(D.code,o)}
   if(D.editId){const ep=S.products.find(x=>x.id===D.editId);if(!ep){D=null;back();return}if(ep.qty>0&&o.qty===0&&!S.cart[ep.id])S.cart[ep.id]={qty:1,got:false};Object.assign(ep,o);save();D=null;back();toast(T('saved'));return}
   const p=Object.assign({id:uid(),img:D.img,used:0,added:Date.now()},o);if(D.toCart){p.qty=Math.min(p.qty,0)||0;S.cart[p.id]={qty:Math.max(1,D.qty),got:false}}S.products.push(p);
   const tc=D.toCart;D=null;save();back();toast(tc?T('addedToCart'):T('added'))},
