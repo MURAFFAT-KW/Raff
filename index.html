@@ -316,6 +316,40 @@ html.fkg-on,html.fkg-on body{overflow:hidden}
  main:not(.mhome){padding-inline:24px}
  main:not(.mhome)>*{max-width:820px;margin-inline:auto}
 }
+
+/* ===== FIKKHA global search ===== */
+.hbs{display:flex;gap:6px;flex:none;margin-inline-start:auto}
+.head .hbs{margin-inline-start:0}
+.topband .hbs .hb{width:38px;height:38px}
+.topband:has(.hbs) .nm{width:calc(100% - 196px)}
+.topband:has(.hbs) .nm b{font-size:clamp(24px,7.4vw,42px);letter-spacing:3px}
+@media (min-width:760px){.topband:has(.hbs) .nm{width:calc(100% - 240px)}}
+.sheet-bg.sbg{align-items:flex-start}
+.sheet.srch{border-radius:0 0 20px 20px;max-width:640px;padding:calc(8px + env(safe-area-inset-top)) 10px 10px;max-height:88vh;animation:sdown .2s ease-out}
+@keyframes sdown{from{transform:translateY(-18px);opacity:0}}
+.sheet.srch .search{margin:0;height:46px;padding-inline-end:4px}
+.sheet.srch .search input{font-size:16px;-webkit-appearance:none;appearance:none}
+.sheet.srch .search input::-webkit-search-cancel-button{display:none}
+.sx{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.sx svg{width:19px;height:19px}
+.sgh{font-size:12.5px;font-weight:700;color:var(--muted);margin:9px 6px 4px;display:flex;align-items:center;justify-content:space-between}
+.sgh button{color:var(--acc);font-weight:600;font-size:12.5px}
+.sgrp{background:var(--card);border-radius:14px;padding:3px;box-shadow:var(--shadow)}
+.sr{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:6px 8px;border-radius:11px}
+.sr:hover,.sr:focus-visible{background:var(--card2)}
+.sr .sri{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--soft);color:var(--acc)}
+.sr .sri.t{color:var(--ink)}
+.sr .sri img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.sr .sri svg{width:26px;height:26px}
+.sr .sri:not(.t) svg{width:19px;height:19px}
+.sr .tx{flex:1;min-width:0}
+.sr b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snone{text-align:center;color:var(--muted);padding:14px 8px 6px;font-size:13.5px}
+.snone b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:3px}
+.sflash{animation:sflash 1.6s ease-out}
+@keyframes sflash{0%,40%{box-shadow:0 0 0 3px var(--acc);border-radius:12px}}
+@media (min-width:760px){.sheet-bg.sbg{padding-top:7vh}.sheet.srch{border-radius:20px;padding-top:10px}}
 </style>
 </head>
 <body>
@@ -422,6 +456,8 @@ en:{dir:'ltr',tagline:'All your home products in one place',noticeT:'A friendly 
  data:'Your data',dataD:'Saved on this device only',fillDemo:'Load sample data',demoAdded:'Sample data added',reset:'Delete all data',resetSure:'Sure? Everything will be deleted',replay:'Replay the intro',smartOn:'Smart tips',
  nExpired:n=>`${n} has expired`,nSoon:(n,d)=>`${n} expires soon (${d})`,nOut:n=>`${n} is out`,nLow:n=>`${n} is running low`,noNotifs:'No alerts',notifNote:'Alerts show inside the app; phone notifications come with the app build.',cats:{dairy:'Dairy',food:'Food',drinks:'Drinks',clean:'Cleaning',care:'Personal care',other:'Other'},
  kd:n=>`KWD ${(+n||0).toFixed(3)}`}};
+Object.assign(L.ar,{gSearch:'بحث',sPh:'دوّر في 3LARAFF…',sData:'منتجاتك',sSec:'الأقسام',sLib:'التصنيفات',sQuick:'وصول سريع',sAll:'عرض الكل',sClose:'إغلاق',sNone:q=>`ما لقينا شي لـ «${q}»`,sHint:'جرّب اسم منتج، شركة، تصنيف (حليب، منظفات)، أو قسم مثل «السلة» أو «الوضع»',sSet:'حسابي · الإعدادات',sCatOf:n=>n?`${n} منتجات`:'ما فيه منتجات بهالتصنيف',sAcct:'الحساب وتسجيل الدخول'});
+Object.assign(L.en,{gSearch:'Search',sPh:'Search 3LARAFF…',sData:'Your products',sSec:'Sections',sLib:'Categories',sQuick:'Quick links',sAll:'Show all',sClose:'Close',sNone:q=>`Nothing found for “${q}”`,sHint:'Try a product, brand, category (milk, cleaning) or a section like “cart” or “theme”',sSet:'Account · Settings',sCatOf:n=>n?`${n} products`:'No products in this category',sAcct:'Account & sign-in'});
 let S;
 const T=(k,...a)=>{const v=(L[S&&S.lang]||L.ar)[k];return typeof v==='function'?v(...a):v??k};
 
@@ -494,7 +530,7 @@ const TABS=[['prods',I.box],['cart',I.cart],['home',I.home],['smart',I.spark],['
 function shell(){const nn=notifs().length,cn=Object.keys(S.cart).length;let title='',body;
  if(tab==='home')body=homeV();else if(tab==='prods'){title=flt==='low'?T('low'):T('prods');body=prodsV()}else if(tab==='cart'){title=T('cart');body=cartV()}else if(tab==='exp'){title=T('exp');body=expV()}else if(tab==='smart'){title=T('smart');body=smartV()}else if(tab==='me'){title=T('me');body=meV()}else if(tab==='add'){title=D&&D.editId?T('editT'):T('addT');body=addV()}
  const root=TABS.some(t=>t[0]===tab);
- return `${tab==='home'?'':`<header class="head">${root?'':`<button class="hb" data-a="back" aria-label="back"><span class="flip" style="display:flex">${I.back}</span></button>`}${LOGO(32)}<div class="t">${title}</div><button class="hb" data-a="notifs" aria-label="${T('notifs')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></header>`}
+ return `${tab==='home'?'':`<header class="head">${root?'':`<button class="hb" data-a="back" aria-label="back"><span class="flip" style="display:flex">${I.back}</span></button>`}${LOGO(32)}<div class="t">${title}</div><div class="hbs"><button class="hb" data-a="search" aria-label="${T('gSearch')}">${I.search}</button><button class="hb" data-a="notifs" aria-label="${T('notifs')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div></header>`}
  <main class="${tab==='home'?'mhome':''}">${body}</main>
  <nav class="tabs">${TABS.map(([k,ic])=>k==='home'?`<button class="hm ${tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="c">${ic}</span><span>${T('home')}</span></button>`:`<button class="${tab===k||(k==='prods'&&tab==='exp')?'on':''}" data-a="tab" data-v="${k}">${ic}<span>${T(k)}</span>${k==='cart'&&cn?`<span class="badge">${cn}</span>`:''}</button>`).join('')}</nav>
  ${tab==='home'&&showName?namePromptV():''}`}
@@ -512,7 +548,7 @@ function homeV(){const nn=notifs().length,d=new Date();const P=S.products;
  const ex=P.filter(p=>p.expiry&&p.qty>0).sort((a,b)=>a.expiry.localeCompare(b.expiry)),exN=ex.filter(p=>expState(p)!=='ok').length;
  const an=homeAnim?'':' anim';homeAnim=true;
  return `<div class="quad${an}">
- <div class="topband">${LOGO(64)}<div class="nm"><b class="wm3d">3LARAFF</b><span>${d.toLocaleDateString(S.lang==='en'?'en-GB':'ar-KW-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}</span></div><button class="hb" data-a="notifs" aria-label="${T('notifs')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div>
+ <div class="topband">${LOGO(64)}<div class="nm"><b class="wm3d">3LARAFF</b><span>${d.toLocaleDateString(S.lang==='en'?'en-GB':'ar-KW-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}</span></div><div class="hbs"><button class="hb" data-a="search" aria-label="${T('gSearch')}">${I.search}</button><button class="hb" data-a="notifs" aria-label="${T('notifs')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div></div>
  ${band('prods',I.box,T('prods'),T('nProdsHome',P.length,P.filter(p=>stat(p)==='ok').length),['goProds','all'],recent.map(p=>msProd(p,lv(p))),msAdd('cam','prod',I.cam,T('snap')),T('emptyProds'))}
  ${band('cart',I.cart,T('cart'),ci.length?T('cartSub',ci.length,kd(tot)):T('cartEmpty'),['tab','cart'],ci.map(({p,c})=>`<button class="ms ${c.got?'got':''}" data-a="got" data-v="${p.id}"><span class="chk">${c.got?I.check:''}</span><span class="ic" style="background:${c.got?'rgba(255,255,255,.5)':tint(catOf(p.cat).color,13)}">${p.img?`<img src="${p.img}" alt="">`:art(catOf(p.cat).art)}</span><span class="nm2">${esc(p.name)}</span></button>`),msAdd('cam','cart',I.cam,T('snap')),T('cartEmpty'))}
  ${band('low',I.low,T('low'),low.length?T('lowSub',low.length,outN):T('lowEmpty'),['goProds','low'],low.map(p=>msProd(p,`<span class="q">${p.qty}</span>`)),msAdd('lowToCart','',I.cart,T('toCart')),T('lowEmpty'))}
@@ -593,8 +629,8 @@ function addV(){if(!D)newDraft();const f=k=>D.from[k]?`<span class="tagimg">${T(
 
 // ================= النوافذ =================
 function renderSheet(){const el=$('#sheet');if(!sheet){el.innerHTML='';return}
- const c=sheet.t==='prod'?prodSheet():sheet.t==='notifs'?notifSheet():sheet.t==='share'?shareSheet():sheet.t==='cat'?catSheet():'';if(!c){sheet=null;el.innerHTML='';return}
- el.innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" role="dialog"><div class="grab"></div>${c}</div></div>`}
+ const c=sheet.t==='search'?srchSheet():sheet.t==='prod'?prodSheet():sheet.t==='notifs'?notifSheet():sheet.t==='share'?shareSheet():sheet.t==='cat'?catSheet():'';if(!c){sheet=null;el.innerHTML='';return}
+ const sr=sheet.t==='search';el.innerHTML=`<div class="sheet-bg${sr?' sbg':''}" data-a="closeBg"><div class="sheet${sr?' srch':''}" role="dialog"${sr?` aria-label="${T('gSearch')}"`:''}>${sr?'':'<div class="grab"></div>'}${c}</div></div>`}
 function prodSheet(){const p=S.products.find(x=>x.id===sheet.id);if(!p)return'';const s=stat(p);
  return `<h3>${tileHTML(p)}<span>${esc(p.name)}<small style="display:block;font-size:14px;color:var(--muted);font-weight:400">${esc(p.brand||catName(catOf(p.cat)))}</small></span></h3>
  <div class="card"><div class="kv"><span>${T('qtyNow')}</span><div class="qty"><button data-a="qty" data-v="${p.id}|-1" aria-label="${S.lang==='en'?'Decrease':'أنقص'}">${I.minus}</button><b>${p.qty}</b><button data-a="qty" data-v="${p.id}|1" aria-label="${S.lang==='en'?'Increase':'زِد'}">${I.plus}</button></div></div>
@@ -673,6 +709,54 @@ async function onFile(file){if(!file)return;let img;try{img=await shrink(file)}c
  if(!D)newDraft();D.img=img;if(tab!=='add'){hist.push(tab);tab='add';window.scrollTo(0,0)}readPhoto(file,'prod')}
 ['cam','pick'].forEach(id=>$('#'+id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';onFile(f)}));
 
+// ================= البحث الشامل =================
+const NRM=s=>norm(String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+let SQ='',SALL='',SRL=[],SBEST=0,sT;
+function srchIdx(){const out=[],me=T('sSet'),P=S.products;const codes={};Object.entries(S.codes||{}).forEach(([c,o])=>{if(o&&o.name)(codes[o.name]=codes[o.name]||[]).push(c)});
+ [...P].sort((a,b)=>(a.qty<=0)-(b.qty<=0)||(b.added||0)-(a.added||0)).forEach(p=>{const c=catOf(p.cat),e=expState(p),s=stat(p);
+  out.push({g:'d',ic:p.img?`<img src="${p.img}" alt="">`:art(c.art),c:tint(c.color,15),t:p.name,s:[p.brand,catName(c),`${T(s)} · ${p.qty}`,p.expiry?fmtD(p.expiry)+(e!=='ok'?' · '+expLabel(p):''):'',S.cart[p.id]?T('inCart'):''].filter(Boolean).join(' · '),k:[p.brand,catName(c),(codes[p.name]||[]).join(' ')].join(' '),a:'prod',v:p.id})});
+ const sec=(ic,t,s,k,o)=>out.push({g:'s',ic,t,s,k,...o});
+ sec(I.home,T('home'),'3LARAFF','الرئيسيه home main البدايه',{tab:'home',q:1});
+ sec(I.box,T('prods'),T('nProdsHome',P.length,P.filter(p=>stat(p)==='ok').length),'منتجاتي منتجات products items بيت مخزن',{a:'goProds',v:'all',q:1});
+ sec(I.cart,T('cart'),T('cartSub',Object.keys(S.cart).length,''),'السله سله cart shopping list مقاضي قائمه مشتريات',{tab:'cart',q:1});
+ sec(I.low,T('low'),T('lowWhen'),'قرب يخلص خلص نفد ناقص low out stock running',{a:'goProds',v:'low',q:1});
+ sec(I.clock,T('exp'),T('expSub',P.filter(p=>p.expiry&&p.qty>0&&expState(p)!=='ok').length),'الصلاحيه صلاحيه انتهاء منتهي expiry expired date تاريخ',{tab:'exp',q:1});
+ sec(I.spark,T('smart'),T('smartOn'),'ذكي الحلول الذكيه هدر smart insights waste',{tab:'smart',q:1});
+ sec(I.user,T('me'),me,'حسابي account profile settings الاعدادات اعدادات',{tab:'me',q:1});
+ sec(I.cam,T('addCam'),T('addT'),'صور صوره كاميرا باركود اضافه منتج camera photo barcode scan add product',{a:'cam',v:'prod'});
+ sec(I.edit,T('manual'),T('addT'),'اضافه يدوي اضف منتج جديد manual add new product',{a:'manual',v:'prod'});
+ sec(I.share,T('share'),T('cart'),'مشاركه القائمه شارك ارسال واتساب share list send whatsapp',{a:'share'});
+ sec(I.bell,T('notifs'),T('expAlerts'),'التنبيهات تنبيه اشعارات alerts notifications bell',{a:'notifs'});
+ sec(I.user,T('name'),me,'اسمك الاسم name',{tab:'me',f:'#setName'});
+ sec(I.users,T('family'),me,'افراد البيت العائله عدد family household members',{tab:'me',f:'[data-a=fam]'});
+ sec(I.globe,T('lang'),me,'اللغه لغه language english انجليزي عربي arabic',{tab:'me',f:'[data-a=setLang]'});
+ sec(I.moon,T('theme'),me,'الوضع الليلي المسائي الصباحي dark light mode theme appearance مظهر',{tab:'me',f:'[data-a=setTheme]'});
+ sec(I.bell,T('expAlerts'),me,'تنبيه الصلاحيه تنبيهات expiry alerts notifications',{tab:'me',f:'[data-v=expiryAlerts]'});
+ sec(I.cal,T('alertBefore'),me,'نبهني قبل ايام alert before days',{tab:'me',f:'[data-a=alertDays]'});
+ sec(I.low,T('lowWhen'),me,'قرب يخلص الكميه low stock threshold quantity',{tab:'me',f:'[data-a=lowAt]'});
+ sec(I.spark,T('smartOn'),me,'الحلول الذكيه ذكي smart',{tab:'me',f:'[data-v=smart]'});
+ sec(I.check,T('fieldsT'),me,'اجباري اختياري الحقول required optional fields',{tab:'me',f:'[data-a=req]'});
+ sec(I.layers,T('sCats'),me,'التصنيفات تصنيف categories category',{tab:'me',f:'.catgrid'});
+ sec(I.plus,T('addCat'),me,'اضافه تصنيف جديد add new category',{a:'cat',v:''});
+ sec(I.shield,T('sAcct'),me,'الحساب حساب تسجيل الدخول خروج ايميل account login sign in sign out logout email',{tab:'me',f:'.fkg-card'});
+ sec(I.refresh,T('fillDemo'),me,'بيانات تجريبيه تجربه demo sample',{tab:'me',f:'[data-a=loadDemo]'});
+ sec(I.refresh,T('replay'),me,'الانترو المقدمه intro replay tutorial شرح',{tab:'me',f:'[data-a=replay]'});
+ sec(I.trash,T('reset'),me,'حذف كل البيانات مسح delete all data reset wipe',{tab:'me',f:'[data-a=wipe]'});
+ S.cats.forEach(c=>{const n=P.filter(p=>p.cat===c.id).length;out.push({g:'l',ic:art(c.art),c:tint(c.color,15),t:catName(c),s:T('sCatOf',n),k:[KW[c.id]||'',c.ar||L.ar.cats[c.id]||'',c.en||L.en.cats[c.id]||''].join(' '),a:n?'goProds':'cat',v:n?'c:'+c.id:c.id})});
+ return out}
+function srchRun(q){const w=NRM(q).split(' ').filter(Boolean);if(!w.length)return null;const nq=w.join(' ');const R=[];
+ srchIdx().forEach((it,i)=>{const t=NRM(it.t),all=t+' '+NRM(it.s+' '+(it.k||''));if(!w.every(x=>all.includes(x)))return;R.push({...it,r:t.startsWith(nq)?0:t.includes(nq)?1:w.every(x=>t.includes(x))?2:3,i})});
+ return R.sort((a,b)=>a.r-b.r||a.i-b.i)}
+function srchHTML(){const R=srchRun(SQ);SRL=[];SBEST=0;
+ const row=it=>{SRL.push(it);return `<button class="sr" data-a="srGo" data-v="${SRL.length-1}"><span class="sri${it.c?' t':''}"${it.c?` style="background:${it.c}"`:''}>${it.ic}</span><span class="tx"><b>${esc(it.t)}</b><small>${esc(it.s)}</small></span></button>`};
+ if(!R)return `<p class="sgh">${T('sQuick')}</p><div class="sgrp">${srchIdx().filter(x=>x.q).map(row).join('')}</div>`;
+ if(!R.length)return `<div class="snone"><b>${T('sNone',esc(SQ.trim()))}</b>${T('sHint')}</div>`;
+ const H=[['d','sData'],['s','sSec'],['l','sLib']].map(([g,h])=>{const G=R.filter(x=>x.g===g);if(!G.length)return '';const more=G.length>8&&SALL!==g;
+  return `<p class="sgh"><span>${T(h)} · ${G.length}</span>${more?`<button data-a="srAll" data-v="${g}">${T('sAll')}</button>`:''}</p><div class="sgrp">${(more?G.slice(0,8):G).map(row).join('')}</div>`}).join('');SBEST=Math.max(0,SRL.indexOf(R[0]));return H}
+function srchSheet(){return `<div class="search" role="search"><span style="display:flex">${I.search}</span><input id="sQ" type="search" dir="auto" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${T('sPh')}" aria-label="${T('gSearch')}" value="${esc(SQ)}"><button class="sx" data-a="srClose" aria-label="${T('sClose')}">${I.x}</button></div><div id="sRes">${srchHTML()}</div>`}
+const srRefresh=()=>{const r=$('#sRes');if(r)r.innerHTML=srchHTML()};
+const srFocus=sel=>setTimeout(()=>{const el=document.querySelector(sel);if(!el)return;const r=el.closest('.set,.card,.fkg-card')||el;r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('sflash');void r.offsetWidth;r.classList.add('sflash');if(el.matches('input'))el.focus({preventScroll:true})},80);
+
 // ================= الأحداث =================
 function setQty(id,d){const p=S.products.find(x=>x.id===id);if(!p)return;const old=p.qty;p.qty=Math.max(0,p.qty+d);if(d<0&&old>0)p.used=(p.used||0)+1;let auto=false;if(p.qty===0&&old>0&&!S.cart[p.id]){S.cart[p.id]={qty:1,got:false};auto=true}save();render();if(p.qty===0&&old>0)toast(auto?T('autoCart',p.name):T('isOut',p.name),()=>{p.qty=old;if(auto)delete S.cart[p.id];save();render()})}
 const A={
@@ -725,14 +809,21 @@ const A={
  replay(){S.flags.intro=false;save();sheet=null;view='splash';render();startSplash()},
  wipe(){if(armed!=='wipe'){armed='wipe';render();return}const lang=S.lang;S=fresh();S.lang=lang;S.flags={intro:true,notice:true,asked:false};armed='';save();tab='home';hist=[];homeAnim=false;showName=true;render()},
 };
+Object.assign(A,{
+ search(){armed='';SQ='';SALL='';sheet={t:'search'};renderSheet();const i=$('#sQ');if(i)i.focus()},
+ srClose(){sheet=null;renderSheet()},
+ srAll(v){SALL=v;srRefresh()},
+ srGo(v){const it=SRL[+v];if(!it)return;sheet=null;renderSheet();if(it.tab&&(it.tab!==tab||hist.length))A.tab(it.tab);if(it.a)A[it.a](it.v);if(it.f)srFocus(it.f)},
+});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f)f(t.dataset.v,e)});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.f&&D&&t.tagName!=='SELECT'){D[t.dataset.f]=t.value;if(t.dataset.f==='name'&&!D.cat){const s=suggestCat(D.name+' '+D.brand);if(s){D.cat=s;D.catSug=true;const sel=document.querySelector('select[data-f=cat]');if(sel)sel.value=s}}}
  else if(t.dataset.c&&sheet&&sheet.draft)sheet.draft[t.dataset.c]=t.value.trim();
  else if(t.id==='q'){q=t.value;const p=t.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}
- else if(t.id==='setName'){S.user.name=t.value.trim();save()}});
+ else if(t.id==='setName'){S.user.name=t.value.trim();save()}
+ else if(t.id==='sQ'){SQ=t.value;SALL='';clearTimeout(sT);sT=setTimeout(srRefresh,120)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset.f&&D){D[t.dataset.f]=t.value;if(t.dataset.f==='cat')D.catSug=false}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='npName'){e.preventDefault();A.npSave()}if(e.key==='Escape'&&sheet){sheet=null;renderSheet()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sQ'){e.preventDefault();clearTimeout(sT);srRefresh();if(SRL.length&&SQ.trim())A.srGo(String(SBEST));return}if(e.key==='Enter'&&e.target.id==='npName'){e.preventDefault();A.npSave()}if(e.key==='Escape'&&sheet){sheet=null;renderSheet()}});
 
 // ================= البداية =================
 let splashT;
